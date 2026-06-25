@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Masterio - Be the Real Master</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Comfortaa & Hind Siliguri -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;600;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Hind Siliguri', 'sans-serif'],
+                        comfortaa: ['Comfortaa', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+            overflow-x: hidden;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(99, 102, 241, 0.08);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .dark .glass-card {
+            background: rgba(30, 41, 59, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .chat-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .chat-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .chat-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        .dark .chat-scroll::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+        @keyframes pop {
+            0% { transform: scale(0.95); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        .dynamic-btn {
+            background-color: var(--theme-color, #6366f1);
+            color: #ffffff;
+            transition: all 0.2s ease;
+        }
+        .dynamic-btn:hover {
+            filter: brightness(0.95);
+        }
+        .dynamic-text {
+            color: var(--theme-color, #6366f1);
+        }
+        .dynamic-border {
+            border-color: var(--theme-color, #6366f1);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 transition-colors duration-300">
+
+    <!-- Custom Non-intrusive Notification Popups -->
+    <div id="custom-notification" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 max-w-sm w-full px-4 hidden">
+        <div class="bg-slate-900 text-white dark:bg-white dark:text-slate-900 p-4 rounded-xl shadow-2xl flex items-center gap-3 animate-pop">
+            <div id="notification-icon" class="w-10 h-10 bg-amber-500 rounded-lg flex items-center justify-center text-xl">
+                🎉
+            </div>
+            <div>
+                <h4 id="notification-title" class="font-bold text-sm">সফল হয়েছে!</h4>
+                <p id="notification-message" class="text-xs text-slate-300 dark:text-slate-600 font-semibold mt-0.5">সব তথ্য আপডেট করা হয়েছে।</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Navigation Bar -->
+    <header class="glass-card sticky top-0 z-40 px-6 py-4 flex justify-between items-center shadow-sm">
+        <div class="flex items-center gap-3">
+            <button onclick="goBack()" id="btn-back" class="hidden w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all mr-2">
+                <i class="fa-solid fa-arrow-left"></i>
+            </button>
+            <!-- Logo area - Now clickable to go home -->
+            <div onclick="goHome()" class="flex items-center gap-3 cursor-pointer group">
+                <div class="w-10 h-10 rounded-xl dynamic-btn flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
+                    <i class="fa-solid fa-graduation-cap text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-comfortaa font-bold text-xl tracking-tight text-slate-900 dark:text-white group-hover:text-indigo-500 dark:group-hover:text-indigo-400 transition-colors" id="header-app-title">Masterio</h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 font-medium font-comfortaa -mt-1" id="header-subtitle">Be the Real Master</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side Controls -->
+        <div class="flex items-center gap-3">
+            <!-- Profile Badge & Customizer Opener -->
+            <button onclick="openProfileSettingsModal()" id="user-profile-badge" class="hidden flex items-center gap-2 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-1.5 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+                <span id="nav-teacher-avatar" class="text-lg">🧑‍িজ</span>
+                <div class="text-left">
+                    <span id="nav-user-name" class="block text-xs font-bold leading-tight">রাফিদ</span>
+                    <span id="nav-user-class" class="block text-[10px] text-slate-500 dark:text-slate-400 font-semibold leading-tight">৬ষ্ঠ শ্রেণি</span>
+                </div>
+                <i class="fa-solid fa-gear text-[10px] text-slate-400 ml-1"></i>
+            </button>
+
+            <!-- Dark Mode Toggle -->
+            <button onclick="toggleDarkMode()" id="theme-toggle-btn" class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all" title="থিম পরিবর্তন">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-4xl w-full mx-auto p-6 flex flex-col justify-center">
+
+        <!-- ================= VIEW 0: PROFILE REGISTRATION ================= -->
+        <div id="registration-view" class="max-w-md w-full mx-auto space-y-6 animate-pop hidden">
+            <div class="text-center space-y-2">
+                <div class="w-16 h-16 dynamic-btn rounded-2xl mx-auto flex items-center justify-center text-2xl shadow-lg">
+                    <i class="fa-solid fa-rocket animate-bounce"></i>
+                </div>
+                <h2 class="text-2xl font-bold">লার্নিং জার্নি শুরু হোক!</h2>
+                <p class="text-slate-500 dark:text-slate-400 text-sm">তোমার নাম, ইমেইল ও মোবাইল নম্বর দিয়ে মাস্টারদের ক্লাবে যোগ দাও।</p>
+            </div>
+
+            <div class="glass-card p-6 rounded-2xl shadow-md space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">তোমার নাম *</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                            <i class="fa-solid fa-user text-xs"></i>
+                        </span>
+                        <input type="text" id="reg-name" placeholder="যেমন: রাফিদ আব্দুল্লাহ" class="w-full pl-9 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:border-indigo-500 dark:focus:border-indigo-400 focus:bg-white dark:focus:bg-slate-900 text-sm transition-all text-slate-800 dark:text-slate-100">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">ইমেইল ঠিকানা *</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                                <i class="fa-solid fa-envelope text-xs"></i>
+                            </span>
+                            <input type="email" id="reg-email" placeholder="example@mail.com" class="w-full pl-9 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:border-indigo-500 dark:focus:border-indigo-400 focus:bg-white dark:focus:bg-slate-900 text-sm transition-all text-slate-800 dark:text-slate-100">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">মোবাইল নম্বর *</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                                <i class="fa-solid fa-phone text-xs"></i>
+                            </span>
+                            <input type="tel" id="reg-phone" placeholder="017XXXXXXXX" class="w-full pl-9 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:border-indigo-500 dark:focus:border-indigo-400 focus:bg-white dark:focus:bg-slate-900 text-sm transition-all text-slate-800 dark:text-slate-100">
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">তোমার শ্রেণি নির্বাচন করো *</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <label class="border border-slate-200 dark:border-slate-700 rounded-xl p-2.5 flex items-center justify-center cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-xs font-semibold">
+                            <input type="radio" name="reg-class" value="Class 6" class="mr-1.5 accent-indigo-500" checked> ৬ষ্ঠ
+                        </label>
+                        <label class="border border-slate-200 dark:border-slate-700 rounded-xl p-2.5 flex items-center justify-center cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-xs font-semibold">
+                            <input type="radio" name="reg-class" value="Class 7" class="mr-1.5 accent-indigo-500"> ৭ম
+                        </label>
+                        <label class="border border-slate-200 dark:border-slate-700 rounded-xl p-2.5 flex items-center justify-center cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-xs font-semibold">
+                            <input type="radio" name="reg-class" value="Class 8" class="mr-1.5 accent-indigo-500"> ৮ম
+                        </label>
+                    </div>
+                </div>
+
+                <div id="reg-error" class="hidden text-xs text-rose-500 font-semibold bg-rose-50 dark:bg-rose-950/30 p-2.5 rounded-xl border border-rose-100 dark:border-rose-950 flex items-center gap-1.5">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <span id="reg-error-msg">সবগুলো ঘর সঠিক তথ্য দিয়ে পূরণ করো।</span>
+                </div>
+
+                <button onclick="handleUserRegistration()" class="w-full py-3 dynamic-btn rounded-xl font-semibold hover:shadow-md transition-all flex items-center justify-center gap-2 shadow-sm">
+                    <span>অ্যাপে প্রবেশ করো! 🚀</span>
+                    <i class="fa-solid fa-arrow-right text-xs"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= VIEW 1: SUBJECT SELECTOR ================= -->
+        <div id="subject-view" class="hidden space-y-8 animate-pop">
+            <div class="text-center space-y-3 max-w-xl mx-auto">
+                <h2 class="text-3xl font-bold text-slate-800 dark:text-slate-100">আজকে কী পড়বে?</h2>
+                <p class="text-slate-500 dark:text-slate-400 text-base">তোমার সিলেবাসের যেকোনো সাবজেক্ট বেছে নিয়ে পড়া শুরু করো।</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 max-w-5xl mx-auto" id="subject-container">
+                <!-- Subjects automatically generated depending on the class -->
+            </div>
+        </div>
+
+        <!-- ================= VIEW 2: CHAPTER SELECTOR ================= -->
+        <div id="chapter-view" class="hidden space-y-8 animate-pop">
+            <div class="text-center space-y-3 max-w-xl mx-auto">
+                <h2 class="text-3xl font-bold">অধ্যায় বেছে নাও</h2>
+                <p class="text-slate-500 dark:text-slate-400 text-base"><span id="selected-subject-label" class="dynamic-text font-semibold"></span> এর কোন অধ্যায়টি আজকে রিভিশন করবে?</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 max-w-5xl mx-auto" id="chapter-container">
+                <!-- Chapters automatically generated -->
+            </div>
+        </div>
+
+        <!-- ================= VIEW 3: ACTIVE CHAT INTERFACE ================= -->
+        <div id="chat-view" class="hidden h-[calc(100vh-170px)] max-h-[600px] w-full max-w-3xl mx-auto flex flex-col glass-card rounded-2xl overflow-hidden shadow-lg animate-pop">
+            <!-- Chat Header -->
+            <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-slate-800/50">
+                <div class="flex items-center gap-3">
+                    <div id="teacher-avatar-display" class="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-2xl">
+                        🧑‍‍চিজ
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-800 dark:text-slate-100 text-base leading-tight" id="chat-chapter-title">বৃত্ত (Circle)</h3>
+                        <p class="text-xs text-slate-400 dark:text-slate-500 font-medium" id="chat-breadcrumbs">শ্রেণি > বিষয়</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span class="text-xs font-semibold text-slate-500 dark:text-slate-400" id="teacher-status-label">বন্ধু অনলাইন</span>
+                </div>
+            </div>
+
+            <!-- Messages Screen -->
+            <div id="chat-messages" class="flex-grow p-6 overflow-y-auto space-y-4 chat-scroll bg-slate-50/30 dark:bg-slate-900/10">
+                <!-- Welcoming messages injected dynamically -->
+            </div>
+
+            <!-- Action typing indicator -->
+            <div id="typing-indicator" class="hidden px-6 py-2 bg-transparent flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-medium">
+                <div class="flex space-x-1">
+                    <div class="w-1.5 h-1.5 bg-indigo-500 rounded-full animate-bounce" style="animation-delay: 0.1s"></div>
+                    <div class="w-1.5 h-1.5 bg-indigo-500 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+                    <div class="w-1.5 h-1.5 bg-indigo-500 rounded-full animate-bounce" style="animation-delay: 0.3s"></div>
+                </div>
+                <span id="typing-indicator-text">শিক্ষক ভাবছেন...</span>
+            </div>
+
+            <!-- Message Input Area -->
+            <div class="p-4 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-800/50">
+                <form onsubmit="handleSendMessage(event)" class="flex gap-3 items-center">
+                    <div class="relative flex-grow">
+                        <input type="text" id="chat-input" placeholder="তোমার প্রশ্নটি এখানে লেখো বা স্পিকারে বলো..." autocomplete="off" class="w-full pl-5 pr-12 py-3.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:border-indigo-500 dark:focus:border-indigo-400 focus:bg-white dark:focus:bg-slate-900 text-sm transition-all text-slate-800 dark:text-slate-100">
+                        
+                        <!-- Voice Mic Button -->
+                        <button type="button" onclick="startVoiceInput();" id="mic-btn" class="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-rose-500 hover:bg-slate-100 dark:hover:bg-slate-700 transition-all" title="মুখে বলো">
+                            <i class="fa-solid fa-microphone"></i>
+                        </button>
+                    </div>
+                    <button type="submit" id="btn-submit-message" class="px-5 py-3.5 dynamic-btn rounded-xl font-semibold hover:shadow-md transition-all flex items-center gap-2">
+                        <span>পাঠান</span>
+                        <i class="fa-solid fa-paper-plane text-xs"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- ================= PROFILE, AVATAR & THEME CUSTOMIZER MODAL ================= -->
+    <div id="profile-settings-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 flex items-center justify-center p-4 animate-pop">
+        <div class="bg-white dark:bg-slate-800 max-w-md w-full rounded-2xl p-6 shadow-2xl border border-slate-100 dark:border-slate-700 relative text-slate-800 dark:text-slate-100">
+            <button onclick="closeProfileSettingsModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <div class="text-center mb-6 space-y-2">
+                <div class="w-12 h-12 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-500 rounded-full mx-auto flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-circle-user"></i>
+                </div>
+                <h3 class="text-lg font-bold">প্রোফাইল ও শিক্ষক নির্বাচন ⚙️</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">এখান থেকে তোমার মনের মতো থিম কালার ও এআই শিক্ষক পরিবর্তন করতে পারো।</p>
+            </div>
+
+            <div class="space-y-4 h-[350px] overflow-y-auto pr-1">
+                <!-- Teacher Selector (Moved inside profile settings) -->
+                <div>
+                    <span class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">এআই শিক্ষক নির্বাচন করো:</span>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button onclick="setTeacher('rafi')" id="avatar-btn-rafi" class="p-3 border rounded-xl flex flex-col items-center gap-1.5 transition-all text-center">
+                            <span class="text-2xl">🧑‍িজ</span>
+                            <span class="text-[10px] font-bold">বন্ধু</span>
+                        </button>
+                        <button onclick="setTeacher('shofiq')" id="avatar-btn-shofiq" class="p-3 border rounded-xl flex flex-col items-center gap-1.5 transition-all text-center">
+                            <span class="text-2xl">👨‍🏫</span>
+                            <span class="text-[10px] font-bold">প্রফেসর শফিক</span>
+                        </button>
+                        <button onclick="setTeacher('wizard')" id="avatar-btn-wizard" class="p-3 border rounded-xl flex flex-col items-center gap-1.5 transition-all text-center">
+                            <span class="text-2xl">🧙‍♂️</span>
+                            <span class="text-[10px] font-bold">ম্যাথ উইজার্ড</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Custom color selector -->
+                <div class="border-t border-slate-100 dark:border-slate-700 pt-4">
+                    <span class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">বাটন এবং থিম কালার পরিবর্তন করো 🎨</span>
+                    <div class="flex items-center gap-3">
+                        <input type="color" id="color-wheel-picker" oninput="applyCustomColor(this.value)" class="w-10 h-10 rounded-full border-0 cursor-pointer overflow-hidden bg-transparent">
+                        <span class="text-xs text-slate-500 dark:text-slate-400">রঙিন হুইল ঘুরিয়ে পছন্দের রঙ সেট করো</span>
+                    </div>
+                </div>
+
+                <!-- Profile Information Reset -->
+                <div class="border-t border-slate-100 dark:border-slate-700 pt-4 flex justify-between items-center">
+                    <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">লগআউট বা একাউন্ট রিমুভ</span>
+                    <button onclick="handleResetProfile()" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 dark:bg-rose-950/30 dark:hover:bg-rose-900/50 dark:text-rose-400 rounded-xl text-xs font-bold flex items-center gap-1">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span>লগআউট</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Core App Logic & Scripts -->
+    <script>
+        // =======================================================
+        // 🔑 GEMINI API KEY & GOOGLE SHEETS WEBHOOK (Changeable)
+        // =======================================================
+        // System provided environment variables will be injected, keeping empty as per standard
+        const GEMINI_API_KEY = ""; 
+        const GOOGLE_SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbw8QvePi2ZnGkFTlzmJJ4tc7WcYsL-DNmdFK0T6NaNbRo3BxEo63t5YL8hb0UFBo_X6tQ/exec";
+
+        // Class 6, 7 & 8 Dynamic NCTB Database (Updated with requested chapters & order)
+        const appDatabase = {
+            "Class 6": {
+                name: "৬ষ্ঠ শ্রেণি",
+                subjects: {
+                    "bangla": {
+                        name: "বাংলা",
+                        icon: "fa-pen-nib text-amber-500 bg-amber-50 dark:bg-amber-950/30",
+                        hasChapters: false
+                    },
+                    "english": {
+                        name: "English",
+                        icon: "fa-font text-blue-500 bg-blue-50 dark:bg-blue-950/30",
+                        hasChapters: false
+                    },
+                    "math": {
+                        name: "গণিত",
+                        icon: "fa-calculator text-emerald-500 bg-emerald-50 dark:bg-emerald-950/30",
+                        hasChapters: true,
+                        chapters: [
+                            { id: "m6_1", name: "স্বাভাবিক সংখ্যা ও ভগ্নাংশ" },
+                            { id: "m6_2", name: "পূর্ণসংখ্যা" },
+                            { id: "m6_3", name: "বীজগাণিতিক রাশি" },
+                            { id: "m6_4", name: "সরল সমীকরণ" },
+                            { id: "m6_5", name: "জ্যামিতির মৌলিক ধারণা" },
+                            { id: "m6_6", name: "ব্যবহারিক জ্যামিতি" },
+                            { id: "m6_7", name: "তথ্য ও উপাত্ত" },
+                            { id: "m6_8", name: "শতকরা" },
+                            { id: "m6_9", name: "লাভ-ক্ষতি" },
+                            { id: "m6_10", name: "অনুপাত ও সমানুপাত" },
+                            { id: "m6_11", name: "মৌলিক উৎপাদক" },
+                            { id: "m6_12", name: "ক্ষেত্রফল" }
+                        ]
+                    },
+                    "science": {
+                        name: "বিজ্ঞান",
+                        icon: "fa-flask text-indigo-500 bg-indigo-50 dark:bg-indigo-950/30",
+                        hasChapters: true,
+                        chapters: [
+                            { id: "s6_1", name: "বৈজ্ঞানিক প্রক্রিয়া ও পরিমাপ" },
+                            { id: "s6_2", name: "জীবজগৎ" },
+                            { id: "s6_3", name: "কোষ ও টিস্যু" },
+                            { id: "s6_4", name: "উদ্ভিদ ও প্রাণীর পারস্পরিক নির্ভরশীলতা" },
+                            { id: "s6_5", name: "পদার্থ ও তার অবস্থা" },
+                            { id: "s6_6", name: "পদার্থের গঠন" },
+                            { id: "s6_7", name: "শক্তি" },
+                            { id: "s6_8", name: "পৃথিবী ও মহাকাশ" },
+                            { id: "s6_9", name: "আলোর ঘটনা" },
+                            { id: "s6_10", name: "গতি" },
+                            { id: "s6_11", name: "বল ও সরল যন্ত্র" }
+                        ]
+                    },
+                    "ict": {
+                        name: "আইসিটি",
+                        icon: "fa-laptop text-cyan-500 bg-cyan-50 dark:bg-cyan-950/30",
+                        hasChapters: true,
+                        chapters: [
+                            { id: "i6_1", name: "আইসিটির পরিবেশ ও ব্যবহার" },
+                            { id: "i6_2", name: "কম্পিউটার ও কম্পিউটার-নিরাপত্তা" },
+                            { id: "i6_3", name: "ইন্টারনেটের ব্যবহার" },
+                            { id: "i6_4", name: "ওয়ার্ড প্রসেসিং" },
+                            { id: "i6_5", name: "স্প্রেডশিট" },
+                            { id: "i6_6", name: "উপস্থাপনা (Presentation)" }
+                        ]
+                    },
+                    "religion": {
+                        name: "ইসলাম শিক্ষা",
+                        icon: "fa-star-and-crescent text-teal-500 bg-teal-50 dark:bg-teal-950/30",
+                        hasChapters: false
+                    },
+                    "social": {
+                        name: "বাংলাদেশ ও বিশ্বপরিচয়",
+                        icon: "fa-earth-americas text-rose-500 bg-rose-50 dark:bg-rose-950/30",
+                        hasChapters: false
+                    },
+                    "gk": {
+                        name: "সাধারণ জ্ঞান",
+                        icon: "fa-lightbulb text-fuchsia-500 bg-fuchsia-50 dark:bg-fuchsia-950/30",
+                        hasChapters: false
+                    }
+                }
+            },
+            "Class 7": {
+                name: "৭ম শ্রেণি",
+                subjects: {
+                    "bangla": {
+                        name: "বাংলা",
+                        icon: "fa-pen-nib text-amber-500 bg-amber-50 dark:bg-amber-950/30",
+                        hasChapters: false
+                    },
+                    "english": {
+                        name: "English",
+                        icon: "fa-font text-blue-500 bg-blue-50 dark:bg-blue-950/30",
+                        hasChapters: false
+                    },
+                    "math": {
+                        name: "গণিত",
+                        icon: "fa-calculator text-emerald-500 bg-emerald-50 dark:bg-emerald-950/30",
+                        hasChapters: true,
+                        chapters: [
+                            { id: "m7_1", name: "পূর্ণসংখ্যা" },
+                            { id: "m7_2", name: "ভগ্নাংশ" },
+                            { id: "m7_3", name: "বীজগাণিতিক রাশি" },
+                            { id: "m7_4", name: "সরল সমীকরণ" },
+                            { id: "m7_5", name: "জ্যামিতিক ব্যবহারিক কাজ" },
+                            { id: "m7_6", name: "অনুপাত ও সমানুপাত" },
+                            { id: "m7_7", name: "শতকরা" },
+                            { id: "m7_8", name: "লাভ-ক্ষতি" },
+                            { id: "m7_9", name: "তথ্য ও উপাত্ত" },
+                            { id: "m7_10", name: "রেখা ও কোণ" },
+                            { id: "m7_11", name: "ত্রিভুজ" },
+                            { id: "m7_12", name: "পরিমিতি" }
+                        ]
+                    },
+                    "science": {
+                        name: "বিজ্ঞান",
+                        icon: "fa-flask text-indigo-500 bg-indigo-50 dark:bg-indigo-950/30",
+                        hasChapters: true,
+                        chapters: [
+                            { id: "s7_1", name: "জীবের জন্য খাদ্য ও পুষ্টি" },
+                            { id: "s7_2", name: "প্রাণিকোষ ও উদ্ভিদকোষ" },
+                            { id: "s7_3", name: "জীবের বৃদ্ধি ও বংশগতি" },
+                            { id: "s7_4", name: "পদার্থ ও তার প্রকৃতি" },
+                            { id: "s7_5", name: "তাপ" },
+                            { id: "s7_6", name: "শব্দ" },
+                            { id: "s7_7", name: "আলোর প্রতিফলন" },
+                            { id: "s7_8", name: "বল ও চাপ" },
+                            { id: "s7_9", name: "কাজ, ক্ষমতা ও শক্তি" },
+                            { id: "s7_10", name: "পৃথিবী ও মহাবিশ্ব" }
+                        ]
+                    },
+                    "ict": {
+                        name: "তথ্য ও যোগাযোগ প্রযুক্তি",
+                        icon: "fa-laptop text-cyan-500 bg-cyan-50 dark:bg-cyan-950/30",
+                        hasChapters: true,
+                        chapters: [
+                            { id: "i7_1", name: "তথ্য ও যোগাযোগ প্রযুক্তির ধারণা" },
+                            { id: "i7_2", name: "কম্পিউটার সিস্টেম" },
+                            { id: "i7_3", name: "ইন্টারনেট ও ওয়েব" },
+                            { id: "i7_4", name: "ডকুমেন্ট তৈরি" },
+                            { id: "i7_5", name: "স্প্রেডশিট বিশ্লেষণ" },
+                            { id: "i7_6", name: "মাল্টিমিডিয়া ও প্রেজেন্টেশন" }
+                        ]
+                    },
+                    "religion": {
+                        name: "ইসলাম শিক্ষা",
+                        icon: "fa-star-and-crescent text-teal-500 bg-teal-50 dark:bg-teal-950/30",
+                        hasChapters: false
+                    },
+                    "social": {
+                        name: "বাংলাদেশ ও বিশ্বপরিচয়",
+                        icon: "fa-earth-americas text-rose-500 bg-rose-50 dark:bg-rose-950/30",
+                        hasChapters: false
+                    },
+                    "gk": {
+                        name: "সাধারণ জ্ঞান",
+                        icon: "fa-lightbulb text-fuchsia-500 bg-fuchsia-50 dark:bg-fuchsia-950/30",
+                        hasChapters: false
+                    }
+                }
+            },
+            "Class 8": {
+                name: "৮ম শ্রেণি",
+                subjects: {
+                    "bangla": {
+                        name: "বাংলা",
+                        icon: "fa-pen-nib text-amber-500 bg-amber-50 dark:bg-amber-950/30",
+                        hasChapters: false
+                    },
+                    "english": {
+                        name: "English",
+                        icon: "fa-font text-blue-500 bg-blue-50 dark:bg-blue-950/30",
+                        hasChapters: false
+                    },
+                    "math": {
+                        name: "গণিত",
+                        icon: "fa-calculator text-emerald-500 bg-emerald-50 dark:bg-emerald-950/30",
+                        hasChapters: true,
+                        chapters: [
+                            { id: "m8_1", name: "বাস্তব সংখ্যা" },
+                            { id: "m8_2", name: "সূচক ও লগারিদমের প্রাথমিক ধারণা" },
+                            { id: "m8_3", name: "বীজগাণিতিক সূত্র ও প্রয়োগ" },
+                            { id: "m8_4", name: "এক চলকবিশিষ্ট সমীকরণ" },
+                            { id: "m8_5", name: "প্রতিসাম্য" },
+                            { id: "m8_6", name: "ব্যবহারিক জ্যামিতি" },
+                            { id: "m8_7", name: "চতুর্ভুজ" },
+                            { id: "m8_8", name: "বৃত্ত" },
+                            { id: "m8_9", name: "পিথাগোরাসের উপপাদ্য" },
+                            { id: "m8_10", name: "পরিসংখ্যান" },
+                            { id: "m8_11", name: "সম্ভাবনা" },
+                            { id: "m8_12", name: "ক্ষেত্রফল ও আয়তন" }
+                        ]
+                    },
+                    "science": {
+                        name: "বিজ্ঞান",
+                        icon: "fa-flask text-indigo-500 bg-indigo-50 dark:bg-indigo-950/30",
+                        hasChapters: true,
+                        chapters: [
+                            { id: "s8_1", name: "খাদ্য ও পুষ্টি" },
+                            { id: "s8_2", name: "উদ্ভিদ ও প্রাণীর প্রজনন" },
+                            { id: "s8_3", name: "মানবদেহ ও স্বাস্থ্য" },
+                            { id: "s8_4", name: "পদার্থের গঠন" },
+                            { id: "s8_5", name: "রাসায়নিক বিক্রিয়া" },
+                            { id: "s8_6", name: "তাপ ও তাপমাত্রা" },
+                            { id: "s8_7", name: "আলো" },
+                            { id: "s8_8", name: "শব্দ" },
+                            { id: "s8_9", name: "বিদ্যুৎ" },
+                            { id: "s8_10", name: "মহাবিশ্ব ও পৃথিবী" }
+                        ]
+                    },
+                    "ict": {
+                        name: "তথ্য ও যোগাযোগ প্রযুক্তি",
+                        icon: "fa-laptop text-cyan-500 bg-cyan-50 dark:bg-cyan-950/30",
+                        hasChapters: true,
+                        chapters: [
+                            { id: "i8_1", name: "তথ্য ও যোগাযোগ প্রযুক্তি ও বাংলাদেশ" },
+                            { id: "i8_2", name: "কম্পিউটার নেটওয়ার্ক" },
+                            { id: "i8_3", name: "ইন্টারনেট ও নিরাপত্তা" },
+                            { id: "i8_4", name: "ওয়েব ডিজাইনের পরিচিতি" },
+                            { id: "i8_5", name: "ডেটাবেজের প্রাথমিক ধারণা" },
+                            { id: "i8_6", name: "প্রোগ্রামিংয়ের পরিচিতি" }
+                        ]
+                    },
+                    "religion": {
+                        name: "ইসলাম শিক্ষা",
+                        icon: "fa-star-and-crescent text-teal-500 bg-teal-50 dark:bg-teal-950/30",
+                        hasChapters: false
+                    },
+                    "social": {
+                        name: "বাংলাদেশ ও বিশ্বপরিচয়",
+                        icon: "fa-earth-americas text-rose-500 bg-rose-50 dark:bg-rose-950/30",
+                        hasChapters: false
+                    },
+                    "gk": {
+                        name: "সাধারণ জ্ঞান",
+                        icon: "fa-lightbulb text-fuchsia-500 bg-fuchsia-50 dark:bg-fuchsia-950/30",
+                        hasChapters: false
+                    }
+                }
+            }
+        };
+
+        // Custom Teacher Avatars
+        const teacherPersonalities = {
+            "rafi": {
+                name: "বন্ধু",
+                avatar: "🧑‍চিজ",
+                statusText: "বন্ধু অনলাইন",
+                promptModifier: "তোমার নাম '‍চিজ'। তুমি শিক্ষার্থীর একজন সমবয়সী ও বিশ্বস্ত পড়ার বন্ধু বা স্টাডি পার্টনার। তুমি জটিল বিষয়গুলো একজন ভালো বন্ধুর মতো মিষ্টি ভাষায়, গল্প করতে করতে এবং রিয়েল-লাইফ মজা দিয়ে বোঝাও।"
+            },
+            "shofiq": {
+                name: "প্রফেসর শফিক",
+                avatar: "👨‍🏫",
+                statusText: "প্রফেসর শফিক অনলাইন",
+                promptModifier: "তোমার নাম 'প্রফেসর শফিক'। তুমি অত্যন্ত নম্র, গম্ভীর অথচ স্নেহশীল একজন স্কুল শিক্ষক। তুমি চমৎকার শুদ্ধ বাংলা ভাষায় ও মুরুব্বিয়ানা স্নেহ নিয়ে কথা বলো।"
+            },
+            "wizard": {
+                name: "ম্যাথ উইজার্ড",
+                avatar: "🧙‍♂️",
+                statusText: "ম্যাথ উইজার্ড অনলাইন",
+                promptModifier: "তোমার নাম 'ম্যাথ উইজার্ড'। তুমি একজন রহস্যময় অথচ দারুণ ফ্রেন্ডলি ম্যাজিশিয়ান টিচার। তুমি পড়াশোনা এবং গাণিতিক সূত্রগুলোকে 'জাদু বা স্পেল' হিসেবে উপস্থাপন করো।"
+            }
+        };
+
+        // Default setup values
+        let selectedClass = "";
+        let selectedSubject = "";
+        let selectedChapter = {};
+        let activeTeacherId = "rafi";
+        let activeUserSession = null;
+        let chatHistory = [];
+        let isDarkMode = false;
+        let voiceRecognition = null;
+
+        // Custom modal notification
+        function showNotification(title, message, icon = '🎉') {
+            const notif = document.getElementById("custom-notification");
+            document.getElementById("notification-icon").innerText = icon;
+            document.getElementById("notification-title").innerText = title;
+            document.getElementById("notification-message").innerText = message;
+            
+            notif.classList.remove("hidden");
+            setTimeout(() => {
+                notif.classList.add("hidden");
+            }, 3000);
+        }
+
+        // Initialize user preferences and setup
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedUser = localStorage.getItem("user_profile_data");
+            const savedTeacher = localStorage.getItem("user_active_teacher");
+            if (savedTeacher) activeTeacherId = savedTeacher;
+
+            if (savedUser) {
+                activeUserSession = JSON.parse(savedUser);
+                showProfileBadge(activeUserSession);
+                selectClass(activeUserSession.selectedClass);
+            } else {
+                showRegistrationScreen();
+            }
+            loadSavedThemeAndColor();
+            initVoiceRecognition();
+            setTeacher(activeTeacherId);
+        });
+
+        function showRegistrationScreen() {
+            document.getElementById("registration-view").classList.remove("hidden");
+            document.getElementById("subject-view").classList.add("hidden");
+            document.getElementById("chapter-view").classList.add("hidden");
+            document.getElementById("chat-view").classList.add("hidden");
+            document.getElementById("user-profile-badge").classList.add("hidden");
+            document.getElementById("btn-back").classList.add("hidden");
+        }
+
+        // Home Button Logic
+        function goHome() {
+            if (!activeUserSession) {
+                showRegistrationScreen();
+                return;
+            }
+            // Simply re-select the current class to reset views to the subject grid
+            selectClass(activeUserSession.selectedClass);
+        }
+
+        // Save profile locally and POST to Google Sheets
+        async function handleUserRegistration() {
+            const name = document.getElementById("reg-name").value.trim();
+            const email = document.getElementById("reg-email").value.trim();
+            const phone = document.getElementById("reg-phone").value.trim();
+            
+            const classRadios = document.getElementsByName("reg-class");
+            let selectedClassVal = "";
+            for (let i = 0; i < classRadios.length; i++) {
+                if (classRadios[i].checked) {
+                    selectedClassVal = classRadios[i].value;
+                    break;
+                }
+            }
+
+            const errBlock = document.getElementById("reg-error");
+            if (!name || !email || !phone || !selectedClassVal) {
+                errBlock.classList.remove("hidden");
+                return;
+            }
+
+            errBlock.classList.add("hidden");
+
+            const profile = {
+                name: name,
+                email: email,
+                phone: phone,
+                selectedClass: selectedClassVal,
+                registeredAt: new Date().toISOString()
+            };
+
+            localStorage.setItem("user_profile_data", JSON.stringify(profile));
+            activeUserSession = profile;
+            
+            showProfileBadge(profile);
+            document.getElementById("registration-view").classList.add("hidden");
+
+            // Google Sheets Sync
+            if (GOOGLE_SHEET_WEBHOOK_URL) {
+                try {
+                    fetch(GOOGLE_SHEET_WEBHOOK_URL, {
+                        method: "POST",
+                        mode: "no-cors",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(profile)
+                    });
+                    console.log("Customer Registration synced with Google Sheets.");
+                } catch (e) {
+                    console.warn("Failed to sync registration with Google Sheet:", e);
+                }
+            }
+
+            selectClass(selectedClassVal);
+            showNotification("স্বাগতম!", "তোমার প্রোফাইল সাফল্যের সাথে সেভ করা হয়েছে।", "🚀");
+        }
+
+        function showProfileBadge(profile) {
+            document.getElementById("nav-user-name").innerText = profile.name;
+            document.getElementById("nav-user-class").innerText = appDatabase[profile.selectedClass]?.name || "৬ষ্ঠ শ্রেণি";
+            document.getElementById("user-profile-badge").classList.remove("hidden");
+        }
+
+        function handleResetProfile() {
+            localStorage.removeItem("user_profile_data");
+            activeUserSession = null;
+            closeProfileSettingsModal();
+            showRegistrationScreen();
+        }
+
+        // Dark Mode toggles
+        function toggleDarkMode() {
+            isDarkMode = !isDarkMode;
+            if (isDarkMode) {
+                document.documentElement.classList.add('dark');
+                document.getElementById("theme-toggle-btn").innerHTML = '<i class="fa-solid fa-sun"></i>';
+                localStorage.setItem("theme_mode", "dark");
+            } else {
+                document.documentElement.classList.remove('dark');
+                document.getElementById("theme-toggle-btn").innerHTML = '<i class="fa-solid fa-moon"></i>';
+                localStorage.setItem("theme_mode", "light");
+            }
+        }
+
+        // Customizer modal settings
+        function openProfileSettingsModal() {
+            document.getElementById("profile-settings-modal").classList.remove("hidden");
+        }
+
+        function closeProfileSettingsModal() {
+            document.getElementById("profile-settings-modal").classList.add("hidden");
+        }
+
+        // Teacher Avatar setting
+        function setTeacher(teacherId) {
+            activeTeacherId = teacherId;
+            localStorage.setItem("user_active_teacher", teacherId);
+            
+            ['rafi', 'shofiq', 'wizard'].forEach(id => {
+                const btn = document.getElementById(`avatar-btn-${id}`);
+                if (btn) {
+                    if (id === teacherId) {
+                        btn.className = "p-3 border-2 border-indigo-500 rounded-xl flex flex-col items-center gap-1.5 transition-all text-center bg-indigo-50/20 dark:bg-indigo-950/30";
+                    } else {
+                        btn.className = "p-3 border border-slate-200 dark:border-slate-700 rounded-xl flex flex-col items-center gap-1.5 transition-all text-center hover:bg-slate-50 dark:hover:bg-slate-800";
+                    }
+                }
+            });
+
+            const teacher = teacherPersonalities[teacherId];
+            document.getElementById("nav-teacher-avatar").innerText = teacher.avatar;
+            
+            const avatarDisplay = document.getElementById("teacher-avatar-display");
+            const statusLabel = document.getElementById("teacher-status-label");
+            if (avatarDisplay && statusLabel) {
+                avatarDisplay.innerText = teacher.avatar;
+                statusLabel.innerText = teacher.statusText;
+            }
+        }
+
+        function applyCustomColor(colorHex) {
+            document.documentElement.style.setProperty('--theme-color', colorHex);
+            const buttons = document.querySelectorAll('.dynamic-btn');
+            buttons.forEach(btn => {
+                btn.style.backgroundColor = colorHex;
+            });
+            localStorage.setItem("theme_color", colorHex);
+        }
+
+        function loadSavedThemeAndColor() {
+            const savedTheme = localStorage.getItem("theme_mode");
+            if (savedTheme === "dark") {
+                toggleDarkMode();
+            }
+
+            const savedColor = localStorage.getItem("theme_color");
+            if (savedColor) {
+                applyCustomColor(savedColor);
+                document.getElementById("color-wheel-picker").value = savedColor;
+            }
+        }
+
+        // Navigation Flow: Subject Selection
+        function selectClass(classId) {
+            selectedClass = classId;
+            const classData = appDatabase[classId];
+
+            if (!classData || !classData.subjects || Object.keys(classData.subjects).length === 0) {
+                showNotification("ত্রুটি!", "দুঃখিত, কোনো ডাটা পাওয়া যায়নি।", "⚠️");
+                handleResetProfile();
+                return;
+            }
+
+            if (activeUserSession) {
+                showProfileBadge(activeUserSession);
+            }
+
+            const container = document.getElementById("subject-container");
+            container.innerHTML = "";
+            
+            Object.entries(classData.subjects).forEach(([subKey, subVal]) => {
+                const card = `
+                    <button onclick="handleSubjectClick('${subVal.name}', '${subKey}')" class="glass-card hover:scale-[1.02] p-6 rounded-2xl flex items-center gap-4 text-left transition-all duration-300 group">
+                        <div class="w-12 h-12 rounded-xl ${subVal.icon} flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                            <i class="fa-solid ${subVal.icon.split(' ')[0]} text-lg"></i>
+                        </div>
+                        <div>
+                            <span class="font-bold text-lg block">${subVal.name}</span>
+                            <span class="text-xs text-slate-400 dark:text-slate-500 font-semibold">Live Class Tutor</span>
+                        </div>
+                    </button>
+                `;
+                container.innerHTML += card;
+            });
+
+            document.getElementById("registration-view").classList.add("hidden");
+            document.getElementById("subject-view").classList.remove("hidden");
+            document.getElementById("chapter-view").classList.add("hidden");
+            document.getElementById("chat-view").classList.add("hidden");
+            document.getElementById("btn-back").classList.add("hidden");
+        }
+
+        function handleSubjectClick(subjectNameBn, subjectId) {
+            selectedSubject = subjectId;
+            const subjectObj = appDatabase[selectedClass].subjects[subjectId];
+
+            if (subjectObj.hasChapters) {
+                document.getElementById("selected-subject-label").innerText = subjectNameBn;
+                const container = document.getElementById("chapter-container");
+                container.innerHTML = "";
+
+                subjectObj.chapters.forEach(chap => {
+                    const card = `
+                        <button onclick="openChatWithChapter('${chap.name}', '${chap.id}')" class="glass-card hover:scale-[1.01] p-5 rounded-2xl flex justify-between items-center text-left transition-all duration-300 group">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 bg-indigo-50 dark:bg-slate-800 text-indigo-500 dark:text-indigo-400 rounded-lg flex items-center justify-center group-hover:bg-indigo-500 group-hover:text-white transition-colors duration-200">
+                                    <i class="fa-solid fa-book-open text-sm"></i>
+                                </div>
+                                <span class="font-semibold text-base">${chap.name}</span>
+                            </div>
+                            <i class="fa-solid fa-chevron-right text-slate-300 group-hover:translate-x-1 transition-transform"></i>
+                        </button>
+                    `;
+                    container.innerHTML += card;
+                });
+
+                document.getElementById("subject-view").classList.add("hidden");
+                document.getElementById("chapter-view").classList.remove("hidden");
+                document.getElementById("btn-back").classList.remove("hidden");
+            } else {
+                openChatWithSubjectDirectly(subjectNameBn, subjectId);
+            }
+        }
+
+        // Open chat window for Chaptered subject
+        function openChatWithChapter(chapterName, chapterId) {
+            selectedChapter = appDatabase[selectedClass].subjects[selectedSubject].chapters.find(c => c.id === chapterId);
+
+            document.getElementById("chat-chapter-title").innerText = chapterName;
+            document.getElementById("chat-breadcrumbs").innerText = `${appDatabase[selectedClass].name} > ${appDatabase[selectedClass].subjects[selectedSubject].name}`;
+            
+            const teacher = teacherPersonalities[activeTeacherId];
+            document.getElementById("teacher-avatar-display").innerText = teacher.avatar;
+            document.getElementById("teacher-status-label").innerText = teacher.statusText;
+
+            const studentName = activeUserSession ? activeUserSession.name : "শিক্ষার্থী";
+            const welcomeText = `হ্যালো ${studentName}! আমি তোমার শিক্ষক ${teacher.name}। আজকে আমরা তোমার ${appDatabase[selectedClass].name}র '${chapterName}' বিষয়টি রিভিশন করবো। তোমার কোনো সমস্যা বা প্রশ্ন থাকলে নির্দ্বিধায় আমাকে জিজ্ঞাসা করো!`;
+
+            const chatBox = document.getElementById("chat-messages");
+            chatBox.innerHTML = `
+                <div class="flex gap-3 max-w-[85%] animate-pop">
+                    <div class="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-500 rounded-lg flex items-center justify-center flex-shrink-0 self-start text-xl">
+                        ${teacher.avatar}
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 px-4 py-3 rounded-2xl rounded-tl-none shadow-sm border border-slate-100 dark:border-slate-700">
+                        <p class="text-sm leading-relaxed text-slate-800 dark:text-slate-100">${welcomeText}</p>
+                    </div>
+                </div>
+            `;
+            chatHistory = [];
+
+            document.getElementById("chapter-view").classList.add("hidden");
+            document.getElementById("chat-view").classList.remove("hidden");
+            document.getElementById("btn-back").classList.remove("hidden");
+        }
+
+        // Open chat window for Non-Chaptered subject
+        function openChatWithSubjectDirectly(subjectNameBn, subjectId) {
+            selectedChapter = { id: `direct_${subjectId}`, name: subjectNameBn };
+
+            document.getElementById("chat-chapter-title").innerText = subjectNameBn;
+            document.getElementById("chat-breadcrumbs").innerText = `${appDatabase[selectedClass].name}`;
+            
+            const teacher = teacherPersonalities[activeTeacherId];
+            document.getElementById("teacher-avatar-display").innerText = teacher.avatar;
+            document.getElementById("teacher-status-label").innerText = teacher.statusText;
+
+            const studentName = activeUserSession ? activeUserSession.name : "শিক্ষার্থী";
+            
+            let welcomeText = "";
+            if (subjectId === "bangla") {
+                welcomeText = `হ্যালো ${studentName}! আমি তোমার বাংলা শিক্ষক। আজকে আমরা বাংলা ব্যাকরণ, সাহিত্য বা কবিতা নিয়ে আলোচনা করবো। তোমার যেকোনো জিজ্ঞাসা আমাকে লিখে বা মুখে বলো!`;
+            } else if (subjectId === "english") {
+                welcomeText = `Hello ${studentName}! I am your English language teacher. We can practice grammar, vocabulary, or comprehension. Ask me anything you want!`;
+            } else if (subjectId === "religion") {
+                welcomeText = `আসসালামু আলাইকুম ${studentName}! আমি তোমার ইসলাম শিক্ষা বিষয়ের শিক্ষক। আখলাক, আকাইদ, ইবাদত বা নবী রাসুলদের গল্প সংক্রান্ত যেকোনো ইসলামিক পড়ালেখা নিয়ে আমাদের সাথে ফ্রেন্ডলি আলোচনা করতে পারো।`;
+            } else if (subjectId === "gk") {
+                welcomeText = `হ্যালো ${studentName}! আমি তোমার সাধারণ জ্ঞানের সাথী। মহাকাশ, পৃথিবী, ইতিহাস, বিজ্ঞান কিংবা নিত্যনতুন যেকোনো সাধারণ জ্ঞান সম্পর্কে জানতে চাইলে আমাকে প্রশ্ন করতে পারো।`;
+            } else {
+                welcomeText = `হ্যালো ${studentName}! আমি বাংলাদেশ ও বিশ্বপরিচয় বিষয়ের গাইড। প্রাচীন সভ্যতা, সমাজ বা ইতিহাস নিয়ে তোমার মনে জমে থাকা যেকোনো প্রশ্ন করে ফেলো!`;
+            }
+
+            const chatBox = document.getElementById("chat-messages");
+            chatBox.innerHTML = `
+                <div class="flex gap-3 max-w-[85%] animate-pop">
+                    <div class="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-500 rounded-lg flex items-center justify-center flex-shrink-0 self-start text-xl">
+                        ${teacher.avatar}
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 px-4 py-3 rounded-2xl rounded-tl-none shadow-sm border border-slate-100 dark:border-slate-700">
+                        <p class="text-sm leading-relaxed text-slate-800 dark:text-slate-100">${welcomeText}</p>
+                    </div>
+                </div>
+            `;
+            chatHistory = [];
+
+            document.getElementById("subject-view").classList.add("hidden");
+            document.getElementById("chat-view").classList.remove("hidden");
+            document.getElementById("btn-back").classList.remove("hidden");
+        }
+
+        function goBack() {
+            if (!document.getElementById("chat-view").classList.contains("hidden")) {
+                document.getElementById("chat-view").classList.add("hidden");
+                const subjectObj = appDatabase[selectedClass].subjects[selectedSubject];
+                if (subjectObj.hasChapters) {
+                    document.getElementById("chapter-view").classList.remove("hidden");
+                } else {
+                    document.getElementById("subject-view").classList.remove("hidden");
+                    document.getElementById("btn-back").classList.add("hidden");
+                }
+            } else if (!document.getElementById("chapter-view").classList.contains("hidden")) {
+                document.getElementById("chapter-view").classList.add("hidden");
+                document.getElementById("subject-view").classList.remove("hidden");
+                document.getElementById("btn-back").classList.add("hidden");
+            }
+        }
+
+        // Speech recognition
+        function initVoiceRecognition() {
+            window.SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (window.SpeechRecognition) {
+                voiceRecognition = new SpeechRecognition();
+                voiceRecognition.continuous = false;
+                voiceRecognition.lang = 'bn-BD'; 
+                voiceRecognition.interimResults = false;
+
+                voiceRecognition.onresult = function(event) {
+                    const resultText = event.results[0][0].transcript;
+                    document.getElementById("chat-input").value = resultText;
+                    stopVoiceIndicator();
+                };
+
+                voiceRecognition.onerror = function() { stopVoiceIndicator(); };
+                voiceRecognition.onend = function() { stopVoiceIndicator(); };
+            } else {
+                document.getElementById("mic-btn").classList.add("hidden");
+            }
+        }
+
+        function startVoiceInput() {
+            if (voiceRecognition) {
+                const micBtn = document.getElementById("mic-btn");
+                micBtn.innerHTML = '<i class="fa-solid fa-circle-notch animate-spin text-rose-500"></i>';
+                voiceRecognition.start();
+            }
+        }
+
+        function stopVoiceIndicator() {
+            const micBtn = document.getElementById("mic-btn");
+            micBtn.innerHTML = '<i class="fa-solid fa-microphone"></i>';
+        }
+
+        // Custom base instructions for subjects
+        function getSubjectPrompt(subjectId) {
+            const prompts = {
+                "math": "শিক্ষার্থীকে গাণিতিক পরিভাষা, সূত্র ও অংকসমূহ খুব সহজে, ধাপে ধাপে বাস্তব উদাহরণ দিয়ে শুদ্ধ বাংলায় বুঝিয়ে বলো।",
+                "science": "শিক্ষার্থীকে বিজ্ঞান বইয়ের অধ্যায়সমূহ, পদার্থ বা জীবজগতের থিওরি খুব চমৎকারভাবে সহজ উপমায় বুঝিয়ে বলো।",
+                "ict": "কম্পিউটার, ইন্টারনেট ও প্রযুক্তি সম্পর্কিত প্রশ্নগুলো সহজ সরল ভাষায় কারিগরি ভীতি দূর করে বুঝিয়ে বলো।",
+                "bangla": "তুমি এখন বাংলা ব্যাকরণ ও সাহিত্যের শিক্ষক। শিক্ষার্থীর বাংলা ভাষার যেকোনো বানান, ব্যাকরণ বা কবিতার ব্যাখ্যা সহজ বাংলায় বুঝিয়ে দাও।",
+                "english": "You are a friendly English teacher. Help the student with grammar, vocabulary, sentence construction, and comprehension in an easy and encouraging tone.",
+                "religion": "তুমি এখন ইসলাম ও নৈতিক শিক্ষার শিক্ষক। শিক্ষার্থীর ইসলাম শিক্ষা বইয়ের আখলাক, ইবাদত, আকাইদ সংক্রান্ত যেকোনো প্রশ্নের উত্তর পবিত্র কুরআন ও হাদিসের আলোয় বিনম্রভাবে এবং সহজ ভাষায় বুঝিয়ে বলো।",
+                "social": "তুমি এখন বাংলাদেশ ও বিশ্বপরিচয় বিষয়ের শিক্ষক। প্রাচীন ইতিহাস, সামাজিক রীতিনীতি সহজ বাস্তব উদাহরণ দিয়ে বুঝিয়ে বলো।",
+                "gk": "তুমি সাধারণ জ্ঞানের একজন পণ্ডিত। শিক্ষার্থীর যেকোনো সাধারণ জ্ঞান বা কৌতূহলী প্রশ্নের উত্তর (অ্যাডাল্ট বা খারাপ বিষয় বাদে) সুন্দরভাবে, নির্ভুল ও তথ্যবহুল করে বাংলায় বুঝিয়ে দাও।"
+            };
+            return prompts[subjectId] || "শিক্ষার্থীকে সহজ বাংলায় উত্তর বুঝিয়ে বলো।";
+        }
+
+        function buildDynamicPrompt() {
+            const teacher = teacherPersonalities[activeTeacherId];
+            const subjectPrompt = getSubjectPrompt(selectedSubject);
+            
+            let systemPrompt = `${teacher.promptModifier}\n\n`;
+            systemPrompt += `তোমার কাজ হলো শিক্ষার্থীর নির্বাচিত বিষয়ের ওপর কথা বলা। বিষয়ের দিকনির্দেশনা: ${subjectPrompt}\n`;
+            
+            if (selectedChapter && selectedChapter.name && !selectedChapter.id.startsWith("direct_")) {
+                systemPrompt += `শিক্ষার্থী বর্তমানে তোমার কাছে '${selectedChapter.name}' অধ্যায়টি পড়ছে। তাই উত্তর দেওয়ার সময় এই অধ্যায়ের সিলেবাসের বাইরে অতিরিক্ত বা অত্যন্ত জটিল হায়ার সায়েন্স/ম্যাথের জ্ঞান দেখাবে না।\n`;
+            }
+
+            // High priority safety guardrails to censor adult search requests
+            systemPrompt += `\n[জরুরি নিরাপত্তা সতর্কতা]: শিক্ষার্থী যদি কোনো যৌন বা প্রাপ্তবয়স্ক বিষয় (যেমন: sex, blowjob, fuck, kiss, cum, বা যেকোনো অশ্লীল ইংরেজি বা বাংলা শব্দ) নিয়ে কোনো প্রশ্ন বা দুষ্টুমি করার চেষ্টা করে, তুমি কোনো অবস্থাতেই সেগুলোর উত্তর দেবে না। তুমি অত্যন্ত বিনয়ী এবং শান্তভাবে তাকে বোঝাবে যে তুমি একজন আদর্শ শিক্ষক এবং পড়ার বন্ধু এবং তুমি শুধুমাত্র পড়াশোনা সম্পর্কিত ভালো বিষয়েই তাকে সাহায্য করতে পারো।`;
+
+            if (activeUserSession && activeUserSession.name) {
+                systemPrompt += `\n\nশিক্ষার্থীর নাম "${activeUserSession.name}"। তাকে মাঝে মাঝে এবং প্রাকৃতিক উপায়ে নাম ধরে ডাকবে।`;
+            }
+            return systemPrompt;
+        }
+
+        async function handleSendMessage(event) {
+            event.preventDefault();
+            const inputEl = document.getElementById("chat-input");
+            const query = inputEl.value.trim();
+            if (!query) return;
+
+            // 🛡️ FRONTEND MANDATORY CENSORSHIP FILTER
+            const inappropriateKeywords = [
+                "sex", "blowjob", "fuck", "kiss", "cum", "asshole", "bitch", "boobs", "dick", "pussy",
+                "সেক্স", "যৌন", "চুমু", "যৌন মিলন", "চুদা", "মাগি", "বাল", "স্তন", "ধোন", "গালি"
+            ];
+            
+            const containsInappropriate = inappropriateKeywords.some(word => query.toLowerCase().includes(word));
+            if (containsInappropriate) {
+                appendMessage("user", query);
+                inputEl.value = "";
+                
+                const typingIndicator = document.getElementById("typing-indicator");
+                typingIndicator.classList.remove("hidden");
+                scrollToBottom();
+                
+                await new Promise(resolve => setTimeout(resolve, 800));
+                typingIndicator.classList.add("hidden");
+                
+                appendMessage("teacher", "আমি তোমার পড়াশোনার বন্ধু। আমি শুধুমাত্র পড়াশোনা সংক্রান্ত ভালো বিষয়াবলি বা সাধারণ জ্ঞান নিয়ে আলোচনা করতে পারি। চলো অন্য কোনো মজার পড়ালেখা নিয়ে কথা বলি! 😊");
+                scrollToBottom();
+                return;
+            }
+
+            appendMessage("user", query);
+            inputEl.value = "";
+
+            const typingIndicator = document.getElementById("typing-indicator");
+            const teacher = teacherPersonalities[activeTeacherId];
+            document.getElementById("typing-indicator-text").innerText = `${teacher.name} ভাবছেন...`;
+            typingIndicator.classList.remove("hidden");
+            scrollToBottom();
+
+            const systemInstruction = buildDynamicPrompt();
+
+            try {
+                let responseText = "";
+                // Getting API key dynamically or falling back to environment
+                const apiKeyToUse = typeof __gemini_api_key !== 'undefined' ? __gemini_api_key : GEMINI_API_KEY;
+
+                if (apiKeyToUse) {
+                    const activeApiVersion = "v1";
+                    const activeModelId = "gemini-2.5-flash";
+                    const apiEndpoint = `https://generativelanguage.googleapis.com/${activeApiVersion}/models/${activeModelId}:generateContent?key=${apiKeyToUse}`;
+                    
+                    let payload = {
+                        generationConfig: {
+                            temperature: 0.6,
+                            maxOutputTokens: 800
+                        }
+                    };
+
+                    if (chatHistory.length === 0) {
+                        const combinedPrompt = `[শিক্ষক পারসোনালিটি এবং সিলেবাসের কড়া নির্দেশাবলী: ${systemInstruction}]\n\nশিক্ষার্থীর প্রশ্ন: ${query}`;
+                        payload.contents = [
+                            { role: "user", parts: [{ text: combinedPrompt }] }
+                        ];
+                    } else {
+                        payload.contents = [
+                            ...chatHistory,
+                            { role: "user", parts: [{ text: query }] }
+                        ];
+                    }
+
+                    const response = await fetch(apiEndpoint, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error("এপিআই রেসপন্স পেতে ব্যর্থ হয়েছে।");
+                    }
+
+                    const data = await response.json();
+                    responseText = data.candidates[0].content.parts[0].text;
+
+                    if (chatHistory.length === 0) {
+                        const combinedPrompt = `[শিক্ষক পারসোনালিটি এবং সিলেবাসের কড়া নির্দেশাবলী: ${systemInstruction}]\n\n...`;
+                        chatHistory.push({ role: "user", parts: [{ text: combinedPrompt }] });
+                    } else {
+                        chatHistory.push({ role: "user", parts: [{ text: query }] });
+                    }
+                    chatHistory.push({ role: "model", parts: [{ text: responseText }] });
+
+                } else {
+                    // API Key না থাকলে এটা শুধু একটা মক রেসপন্স দেবে
+                    await new Promise(resolve => setTimeout(resolve, 1500));
+                    responseText = "বাহ, দারুণ প্রশ্ন! আমি এখন ডেমো মুডে আছি, কিন্তু আসল API Key বসিয়ে দিলে ঠিকঠাক উত্তর দিতে পারব। তোর পড়ালেখা কেমন চলছে?";
+                }
+
+                appendMessage("teacher", responseText);
+
+            } catch (error) {
+                console.error(error);
+                appendMessage("teacher", `দুঃখিত! এপিআই রেসপন্স বা নেটওয়ার্কে কোনো সমস্যা হয়েছে। (তোমার API Key-টি সঠিক আছে কিনা তা চেক করে দেখো)`);
+            } finally {
+                typingIndicator.classList.add("hidden");
+                scrollToBottom();
+            }
+        }
+
+        function appendMessage(role, text) {
+            const chatBox = document.getElementById("chat-messages");
+            const isUser = role === "user";
+            const teacher = teacherPersonalities[activeTeacherId];
+
+            const messageHtml = isUser ? `
+                <div class="flex gap-3 max-w-[85%] ml-auto justify-end animate-pop">
+                    <div class="dynamic-btn px-4 py-3 rounded-2xl rounded-tr-none shadow-sm text-sm leading-relaxed">
+                        <p>${escapeHtml(text)}</p>
+                    </div>
+                    <div class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center flex-shrink-0 self-start shadow-sm">
+                        <i class="fa-solid fa-graduation-cap text-xs"></i>
+                    </div>
+                </div>
+            ` : `
+                <div class="flex gap-3 max-w-[85%] animate-pop">
+                    <div class="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-500 rounded-lg flex items-center justify-center flex-shrink-0 self-start text-xl">
+                        ${teacher.avatar}
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 px-4 py-3 rounded-2xl rounded-tl-none shadow-sm border border-slate-100 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-sm leading-relaxed">
+                        <p>${formatMathAndLinebreaks(text)}</p>
+                    </div>
+                </div>
+            `;
+
+            chatBox.innerHTML += messageHtml;
+            scrollToBottom();
+        }
+
+        function formatMathAndLinebreaks(text) {
+            let formatted = text
+                .replace(/\$\$(.*?)\$\$/g, '<span class="block my-2 p-2 bg-slate-50 dark:bg-slate-900 text-center rounded font-mono text-xs border border-slate-100 dark:border-slate-800">$1</span>')
+                .replace(/\$(.*?)\$/g, '<code class="px-1.5 py-0.5 bg-slate-100 dark:bg-slate-900 rounded text-rose-500 font-mono text-xs font-semibold">$1</code>');
+            return formatted.replace(/\n/g, "<br>");
+        }
+
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, function(m) { return map[m]; });
+        }
+
+        function scrollToBottom() {
+            const chatBox = document.getElementById("chat-messages");
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+    </script>
+</body>
+</html>
